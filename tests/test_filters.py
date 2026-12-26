@@ -165,6 +165,44 @@ def test_senior_roles_dropped(title):
     assert filters.title_matches(title) is False
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Investor Relations Manager",
+        "Director of Investor Relations",
+        "Investment Associate",
+        "Investment Analyst",
+        "Venture Capital Associate",
+        "VC Analyst",
+    ],
+)
+def test_investment_roles_pass_everywhere(title):
+    assert filters.title_matches(title) is True
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Investor",
+        "Analyst",
+        "Associate",
+        "Junior Analyst",
+        "Investor - Tel Aviv",
+        "Investor Tel Aviv",
+    ],
+)
+def test_bare_investment_titles_pass_only_at_a_vc(title):
+    assert filters.title_matches(title, is_vc=True) is True
+    assert filters.title_matches(title) is False
+
+
+@pytest.mark.parametrize(
+    "title", ["Data Analyst", "Legal Associate", "Senior Associate", "Principal"]
+)
+def test_other_titles_still_dropped_at_a_vc(title):
+    assert filters.title_matches(title, is_vc=True) is False
+
+
 def test_empty_title_does_not_pass():
     assert filters.title_matches("") is False
     assert filters.title_matches(None) is False

@@ -66,6 +66,9 @@ DOMAINS_EN = [
     "logistics",
     "supply chain",
     "delivery",
+    r"investments?",
+    "venture capital",
+    "vc",
 ]
 
 # The kind of role. Note what is absent: engineer, developer, architect, scientist, sre,
@@ -104,7 +107,12 @@ STANDALONE_EN = [
     r"product management",
     r"project management",
     "scrum master",
+    "investor relations",
 ]
+
+# At a VC firm the investment team's titles are often a single bare word. Anywhere else
+# "Analyst" or "Associate" says nothing, so these count only for companies marked is_vc.
+VC_BARE_TITLES = ["investor", "associate", "analyst"]
 
 DOMAINS_HE = [
     "מוצר",  # product
@@ -223,6 +231,16 @@ _EXCLUDE_EN_RE = re.compile(
 )
 
 
+# The bare word must be the whole role, with at most a place after it: "Analyst, Tel Aviv"
+# matches, "Data Analyst" does not.
+_VC_BARE_RE = re.compile(
+    r"^\s*(?:junior\s+)?"
+    + _group(VC_BARE_TITLES)
+    + r"\s*(?:$|[,(|/–-]|in\b|tel aviv|israel)",
+    re.IGNORECASE,
+)
+
+
 def _has_include(title):
     if _STANDALONE_EN_RE.search(title) or _ROLE_EN_RE.search(title):
         return True
@@ -239,11 +257,12 @@ def _has_exclude(title):
     return any(root in title for root in EXCLUDE_HE)
 
 
-def title_matches(title):
+def title_matches(title, is_vc=False):
     """True iff the title names a target role and carries no excluded term."""
     if not title:
         return False
-    return _has_include(title) and not _has_exclude(title)
+    included = _has_include(title) or (is_vc and bool(_VC_BARE_RE.search(title)))
+    return included and not _has_exclude(title)
 
 
 # --- Location rule ---
@@ -364,10 +383,10 @@ def is_fresh(job, now=None):
     return (now - dt).days <= MAX_AGE_DAYS
 
 
-def passes(job, company_is_israeli=True):
+def passes(job, company_is_israeli=True, is_vc=False):
     """Full filter: title keywords + Israel location + posted within MAX_AGE_DAYS."""
     return (
-        title_matches(job.get("title", ""))
+        title_matches(job.get("title", ""), is_vc)
         and is_israel(job, company_is_israeli)
         and is_fresh(job)
     )

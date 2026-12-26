@@ -18,6 +18,9 @@ A normalized Job is:
 
 import datetime
 import hashlib
+import html
+import re
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -360,6 +363,103 @@ def fetch_workable(company):
     return jobs
 
 
+# Job boards whose own ids Consider passes through, so a job found on a VC board and on the
+# company's own board gets one uid and is emailed once.
+_ATS_HOSTS = {
+    "comeet.com": "comeet",
+    "greenhouse.io": "greenhouse",
+    "lever.co": "lever",
+    "ashbyhq.com": "ashby",
+}
+
+
+def _consider_uid(job):
+    host = urlparse(job.get("url") or "").netloc.lower()
+    for domain, source in _ATS_HOSTS.items():
+        if job.get("jobId") and (host == domain or host.endswith("." + domain)):
+            return f"{source}:{job['jobId']}"
+    return _uid(
+        "consider",
+        job.get("url"),
+        job.get("companyName"),
+        job.get("title"),
+        "",
+    )
+
+
+def fetch_consider(company):
+    """company: {name, host, board}. A VC's portfolio job board, run by Consider.
+
+    One board covers many companies, so each job carries its own company name. The search
+    call needs the CSRF token that the board page hands to every visitor.
+    """
+    base = f"https://{company['host']}"
+    session = requests.Session()
+    session.headers.update(UA)
+    page = session.get(f"{base}/jobs", timeout=TIMEOUT)
+    page.raise_for_status()
+    token = re.search(r'"csrfToken":"([^"]+)"', page.text)
+    if not token:
+        raise ValueError("no csrf token on board page")
+    r = session.post(
+        f"{base}/api-boards/search-jobs",
+        headers={"x-csrf-token": token.group(1)},
+        json={
+            "meta": {"size": 500},
+            "board": {"id": company["board"], "isParent": True},
+            "query": {"promoteFeatured": False},
+            "grouped": False,
+        },
+        timeout=TIMEOUT,
+    )
+    r.raise_for_status()
+    jobs = []
+    for j in r.json()["jobs"]:
+        places = [p.get("label", "") for p in j.get("normalizedLocations") or []]
+        jobs.append(
+            {
+                "job_uid": _consider_uid(j),
+                "title": j.get("title", ""),
+                "company": j.get("companyName") or company["name"],
+                "location": "; ".join(places or j.get("locations") or []),
+                "country": None,
+                "url": j.get("url") or j.get("applyUrl", ""),
+                "posted_at": j.get("timeStamp"),
+                "source": "consider",
+            }
+        )
+    return jobs
+
+
+def fetch_page(company):
+    """company: {name, url, link}. A plain careers page with one link per opening.
+
+    For firms with no job board. `link` is the path every opening's URL starts with. The
+    title comes from the URL, because the link text is often empty or "Read more".
+    """
+    r = requests.get(company["url"], headers=UA, timeout=TIMEOUT)
+    r.raise_for_status()
+    jobs = {}
+    for href in re.findall(r"<a\b[^>]*?href=[\"']([^\"'#?]+)", r.text, re.IGNORECASE):
+        url = urljoin(r.url, html.unescape(href))
+        path = urlparse(url).path.rstrip("/")
+        slug = path.removeprefix(company["link"])
+        if urlparse(url).netloc != urlparse(r.url).netloc or slug == path or not slug:
+            continue
+        title = slug.split("/")[-1].replace("-", " ").title()
+        jobs[path] = {
+            "job_uid": _uid("page", url.rstrip("/"), company["name"], title, ""),
+            "title": title,
+            "company": company["name"],
+            "location": "",
+            "country": None,
+            "url": url,
+            "posted_at": None,
+            "source": "page",
+        }
+    return list(jobs.values())
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
@@ -368,6 +468,8 @@ FETCHERS = {
     "workday": fetch_workday,
     "ashby": fetch_ashby,
     "workable": fetch_workable,
+    "consider": fetch_consider,
+    "page": fetch_page,
 }
 
 

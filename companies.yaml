@@ -9,6 +9,9 @@
 #   comeet:          name, uid, token       (token is scraped from the careers page)
 #   smartrecruiters: name, slug            (slug often ends in a digit, e.g. "Wix2")
 #   workday:         name, tenant, site, wd_host
+#   consider:        name, host, board     (a VC's portfolio board, many companies)
+#   page:            name, url, link       (plain careers page; link = path of each opening)
+# Optional: is_vc (default false) — also accept bare "Investor" / "Analyst" titles.
 # Optional: is_israeli (default true) — controls the "include if location ambiguous" rule.
 
 - name: Similarweb
@@ -47,12 +50,13 @@
 - {name: Bringg, source: greenhouse, slug: bringg, is_israeli: true}
 - {name: Yotpo, source: greenhouse, slug: yotpo, is_israeli: true}
 - {name: Axonius, source: greenhouse, slug: axonius, is_israeli: true}
-- {name: Cybereason, source: greenhouse, slug: cybereason, is_israeli: true}
+# disabled 2026-12-26 (now part of LevelBlue, no readable board):
+# - {name: Cybereason, source: greenhouse, slug: cybereason, is_israeli: true}
 - {name: Taboola, source: greenhouse, slug: taboola, is_israeli: true}
 - {name: AppsFlyer, source: greenhouse, slug: appsflyer, is_israeli: true}
 - {name: Via, source: greenhouse, slug: via, is_israeli: true}
 - {name: Lightricks, source: greenhouse, slug: lightricks, is_israeli: true}
-- {name: Sisense, source: greenhouse, slug: sisense, is_israeli: true}
+- {name: 'Sisense', source: ashby, slug: 'sisense', is_israeli: true}
 - {name: Payoneer, source: greenhouse, slug: payoneer, is_israeli: true}
 - {name: BigID, source: greenhouse, slug: bigid, is_israeli: true}
 - {name: Transmit Security, source: greenhouse, slug: transmitsecurity, is_israeli: true}
@@ -69,12 +73,14 @@
 # greenhouse (batch 2 — verified 2026-07-28)
 - {name: JFrog, source: greenhouse, slug: jfrog, is_israeli: true}
 - {name: Gong, source: greenhouse, slug: gongio, is_israeli: true}
-- {name: Armis, source: greenhouse, slug: armissecurity, is_israeli: true}
+# disabled 2026-12-26 (greenhouse board gone, site blocks us):
+# - {name: Armis, source: greenhouse, slug: armissecurity, is_israeli: true}
 - {name: Cato Networks, source: greenhouse, slug: catonetworks, is_israeli: true}
 - {name: Workato, source: greenhouse, slug: workato, is_israeli: true}
 - {name: Lightrun, source: greenhouse, slug: lightrun, is_israeli: true}
 - {name: Salt Security, source: greenhouse, slug: saltsecurity, is_israeli: true}
-- {name: OpenWeb, source: greenhouse, slug: openweb, is_israeli: true}
+# disabled 2026-12-26 (greenhouse board gone, none found):
+# - {name: OpenWeb, source: greenhouse, slug: openweb, is_israeli: true}
 - {name: Pagaya, source: greenhouse, slug: pagaya, is_israeli: true}
 - {name: Kayzen, source: greenhouse, slug: kayzen, is_israeli: true}
 - {name: Augury, source: greenhouse, slug: augury, is_israeli: true}
@@ -105,13 +111,13 @@
 
 # ashby (public job-board API; addressCountry gives clean Israel filtering)
 - {name: Nexxen, source: ashby, slug: nexxen, is_israeli: true}
-- {name: Tavily, source: ashby, slug: tavily, is_israeli: true}
+- {name: 'Tavily', source: greenhouse, slug: 'tavily', is_israeli: true}
 - {name: Viz.ai, source: ashby, slug: Viz.ai, is_israeli: true}
-- {name: Oligo Security, source: ashby, slug: oligo, is_israeli: true}
+- {name: 'Oligo Security', source: comeet, uid: '5A.00B', token: 'A5B487D296C487D01F1152D852D852D8487D', is_israeli: true}
 - {name: Sentra, source: ashby, slug: sentra, is_israeli: true}
 - {name: Sweep, source: ashby, slug: sweep, is_israeli: true}
 - {name: Lemonade, source: ashby, slug: lemonade, is_israeli: true}
-- {name: Orca Security, source: ashby, slug: orca, is_israeli: true}
+- {name: 'Orca Security', source: greenhouse, slug: 'orcasecurity', is_israeli: true}
 # multinationals w/ IL office — is_israeli:false (only IL-located jobs pass)
 - {name: HUMAN, source: ashby, slug: human, is_israeli: false}
 - {name: Chainalysis, source: ashby, slug: chainalysis-careers, is_israeli: false}
@@ -138,11 +144,12 @@
 - {name: Redis, source: ashby, slug: redis, is_israeli: true}
 
 # smartrecruiters
-- {name: Kaltura, source: smartrecruiters, slug: kalturainc, is_israeli: true}
+- {name: 'Kaltura', source: comeet, uid: 'E2.00D', token: '2EDEA12ED017688C7147B1A555DA2ED', is_israeli: true}
 
 # comeet (uid + token scraped from the public careers page)
 - {name: Bizzabo, source: comeet, uid: 'A5.000', token: '5A01C2032A05A0B40010E0168027605A0', is_israeli: true}
-- {name: Empathy, source: comeet, uid: 'F8.007', token: '8F735CA47B835CA3EC111EE1AE535CA11EE8F7', is_israeli: true}
+# disabled 2026-12-26 (comeet token rejected, no new one found):
+# - {name: Empathy, source: comeet, uid: 'F8.007', token: '8F735CA47B835CA3EC111EE1AE535CA11EE8F7', is_israeli: true}
 - {name: Firebolt, source: comeet, uid: '26.004', token: '62424D80374424D824D8126C126C1EB41890', is_israeli: true}
 - {name: Guardio, source: comeet, uid: '57.000', token: '7502BE015F0249041D01D40EA03A801D40EA0', is_israeli: true}
 - {name: Riverside, source: comeet, uid: '66.009', token: '66926766692CDF00669CD22CDF133B', is_israeli: true}
@@ -155,7 +162,8 @@
 - {name: Tailor Brands, source: comeet, uid: '94.009', token: '49916FD16FD24C89320DCB296116FD2961', is_israeli: true}
 - {name: Travelier, source: comeet, uid: '64.006', token: '46615FE15FED321A6446601A64D322796', is_israeli: true}
 - {name: UVeye, source: comeet, uid: '92.00F', token: '29FA7C17971797FBA179753E53E0A7C', is_israeli: true}
-- {name: eToro, source: comeet, uid: '41.009', token: '14952452466D3DB7B61495240B91', is_israeli: true}
+# disabled 2026-12-26 (comeet token rejected, no new one found):
+# - {name: eToro, source: comeet, uid: '41.009', token: '14952452466D3DB7B61495240B91', is_israeli: true}
 
 # --- headless-browser sweep of the remaining 73 (2026-08-22) -------------------------
 # Static HTML found 9 of 97 and slug guessing another 15, so the rest were swept with a
@@ -188,3 +196,229 @@
 # To add one of these you would have to scrape that company's own careers HTML, which is
 # a per-company parser that breaks whenever they restyle the page. Not worth it for a
 # digest that averages three roles a night.
+
+# --- VC firms (2026-12-26) ------------------------------------------------------------
+# Portfolio boards: jobs at the startups each VC invested in.
+- {name: 'JVP portfolio', source: consider, host: 'jobs.jvpvc.com', board: 'jvp', is_israeli: false}
+- {name: 'F2 portfolio', source: consider, host: 'jobs.f2vc.com', board: 'f2-venture-capital', is_israeli: false}
+# The firms themselves.
+- {name: 'Insight Partners', source: ashby, slug: 'insight-partners', is_israeli: false, is_vc: true}
+- {name: 'Entree Capital', source: page, url: 'https://entreecap.com/jobs', link: '/jobs/', is_israeli: true, is_vc: true}
+- {name: 'Team8', source: page, url: 'https://team8.vc/careers/', link: '/career/team8/', is_israeli: true, is_vc: true}
+
+# --- Techmap sweep (2026-12-26) -------------------------------------------------------
+# Found by tools/discover.py. Company data from Techmap by Michael Lugassy,
+# https://github.com/mluggy/techmap, under the Open Database License (ODbL) v1.0.
+# This section is shared under the same license. is_israeli is false where most openings
+# are abroad, so only jobs clearly in Israel pass.
+- {name: '365Scores', source: comeet, uid: 'B3.006', token: '3B6128EB2219FA019FA19FAB222166B22', is_israeli: true}
+- {name: '8fig', source: comeet, uid: '08.004', token: '804301820104824281440201008402004020', is_israeli: true}
+- {name: 'ACS Motion Control', source: comeet, uid: '14.000', token: '410145010401860249014502080208020801450', is_israeli: true}
+- {name: 'ActiveFence', source: comeet, uid: 'D5.005', token: '5D51D29347D2EA828D3347DBAA2EA85D522FE', is_israeli: true}
+- {name: 'Agent Factory', source: ashby, slug: 'factory', is_israeli: false}
+- {name: 'Agora', source: comeet, uid: '08.007', token: '807302A201C483F3831302A4038100E201C3831', is_israeli: true}
+- {name: 'AI21 Labs', source: comeet, uid: 'E6.001', token: '6E12946DC230276E13DE93708294637083708', is_israeli: true}
+- {name: 'Aidoc', source: greenhouse, slug: 'aidocmedical', is_israeli: true}
+- {name: 'Aitech', source: comeet, uid: '88.004', token: '88433183B9C110844204CA43318033180', is_israeli: false}
+- {name: 'AKA FOODS', source: comeet, uid: '79.00D', token: '97D426B055654BE897D4BE80556525F4', is_israeli: true}
+- {name: 'AKEYLESS', source: comeet, uid: '27.006', token: '7262AE41572157215721C984056E4C405623BE', is_israeli: true}
+- {name: 'Aligned', source: greenhouse, slug: 'aligned', is_israeli: true}
+- {name: 'Alta', source: greenhouse, slug: 'alta', is_israeli: true}
+- {name: 'Altair', source: comeet, uid: '88.003', token: '88333123B95110644188833B9519894C9B4418', is_israeli: true}
+- {name: 'Anchor', source: comeet, uid: '87.00D', token: '78D2D4E1E34025C143F578D43F53C681E34', is_israeli: true}
+- {name: 'Applause', source: ashby, slug: 'applausejobs', is_israeli: false}
+- {name: 'Arpeely', source: comeet, uid: '57.001', token: '7512BE615F3249541D91D4415F31D4441D9EA2', is_israeli: true}
+- {name: 'Astera Labs Israel', source: greenhouse, slug: 'asteralabs', is_israeli: false}
+- {name: 'Atera Networks', source: comeet, uid: '63.00B', token: '36B11176D614826D66D611171482DAC17ED', is_israeli: false}
+- {name: 'Autobrains', source: comeet, uid: '57.004', token: '7542BF815FC2BF8EA83AA024A42BF841F415FC', is_israeli: false}
+- {name: 'Beach Bum', source: ashby, slug: 'beach-bum', is_israeli: true}
+- {name: 'Better', source: ashby, slug: 'better-mortgage', is_israeli: false}
+- {name: 'BioCatch', source: comeet, uid: '03.00E', token: '30EF4630E92A1562156292A92A61C92A', is_israeli: true}
+- {name: 'BIRD Aerosystems', source: comeet, uid: '97.006', token: '7962D841E5879616C2351A3CB0444625EE0', is_israeli: true}
+- {name: 'Bond Sports', source: comeet, uid: 'F7.009', token: '7F92FD61FE43FC837CF17EB1FE417EB3FC80', is_israeli: false}
+- {name: 'Bottomline Technologies', source: greenhouse, slug: 'bottomlinetechnologies', is_israeli: false}
+- {name: 'BrandShield', source: comeet, uid: '13.002', token: '312F5A312C48936157E157E126C3121890', is_israeli: true}
+- {name: 'Browzwear', source: comeet, uid: '03.000', token: '300F00300600F001500F001B00F00300', is_israeli: false}
+- {name: 'Cardo Systems', source: comeet, uid: 'F2.003', token: '2F3EBF2F32F35E614A58D9BCC11B2EBF', is_israeli: true}
+- {name: 'Cellebrite', source: comeet, uid: 'C3.00F', token: '3CF130BF3C0B6D16DA1AA9B6D130B16DA', is_israeli: false}
+- {name: 'Ceragon Networks', source: comeet, uid: 'D3.003', token: '3D3131FF4C01AC57A61AC51E98131FF4C', is_israeli: false}
+- {name: 'CEVA', source: comeet, uid: '76.005', token: '67526BE6752D332D33026BE135F033A8', is_israeli: true}
+- {name: 'Chamelio', source: ashby, slug: 'chamelio', is_israeli: true}
+- {name: 'Chaos Labs', source: comeet, uid: 'E8.007', token: '8E7356A4738239C11CE11CE02C834738501F', is_israeli: false}
+- {name: 'Chargeflow', source: comeet, uid: '29.001', token: '92136C652292DA51B6301B631B6303FE7', is_israeli: false}
+- {name: 'Checkmarx', source: comeet, uid: 'C0.008', token: 'C8320190002581902584B0708', is_israeli: false}
+- {name: 'Claroty', source: comeet, uid: 'F2.004', token: '2F4EC42F42F45E814AC1A945E814AC5E8', is_israeli: false}
+- {name: 'Clinch', source: comeet, uid: '42.007', token: '24791C1238DAA6D5147FB63147F6D5FF1', is_israeli: false}
+- {name: 'Cloudinary', source: lever, slug: 'cloudinary', is_israeli: false}
+- {name: 'Cognyte', source: comeet, uid: 'F2.009', token: '2F9EDD2F92F911D61AC12F914CF11D62F9', is_israeli: false}
+- {name: 'Coinbase Israel', source: greenhouse, slug: 'Coinbase', is_israeli: false}
+- {name: 'Contrast Security Israel', source: ashby, slug: 'contrast-security', is_israeli: false}
+- {name: 'Coralogix', source: comeet, uid: '06.004', token: '604241801E141E1460430200604604', is_israeli: false}
+- {name: 'CropX', source: workable, slug: 'cropx', is_israeli: false}
+- {name: 'Cross River Technologies', source: comeet, uid: 'C7.00F', token: '7CF2EDA1F3C270B1F3CF9E4647270B4647270B', is_israeli: true}
+- {name: 'Cycode', source: comeet, uid: 'A8.00D', token: '8AD340E3CBB3CBB22B445680340E22B44568', is_israeli: false}
+- {name: 'CYE', source: lever, slug: 'CYE', is_israeli: true}
+- {name: 'Cyera', source: comeet, uid: '17.008', token: '7182A90154871823783FD838C031A802378', is_israeli: false}
+- {name: 'CYMOTIVE Technologies', source: comeet, uid: 'F1.008', token: '1F87E0DC8DC87E0BD0FC0BD09D87E0', is_israeli: true}
+- {name: 'Cynet', source: comeet, uid: '33.00D', token: '33D103133D19E8136E1D25103133D10311D25', is_israeli: false}
+- {name: 'Cytora', source: ashby, slug: 'cytora.com', is_israeli: false}
+- {name: 'D-Fend Solutions', source: lever, slug: 'd-fendsolutions', is_israeli: true}
+- {name: 'Daisy', source: comeet, uid: '67.002', token: '7622C4C162633AE76224EA76276216261626', is_israeli: false}
+- {name: 'Datadog', source: greenhouse, slug: 'datadog', is_israeli: false}
+- {name: 'DealHub', source: comeet, uid: '86.005', token: '685271E6853AAD1A14D0A2099138F2DA33428', is_israeli: true}
+- {name: 'Digital Turbine', source: workday, tenant: 'digitalturbine', site: 'Digital_Turbine_External_Careers', wd_host: 'wd501', is_israeli: true}
+- {name: 'Directeam', source: comeet, uid: '29.008', token: '92836F05268401812501250092836F00', is_israeli: true}
+- {name: 'Driivz', source: comeet, uid: 'C4.00B', token: '4CB17F71CC2E6102B23218D02B23996', is_israeli: false}
+- {name: 'DriveNets', source: comeet, uid: '72.006', token: '2769D81626762C4E762762C4EC4E1626', is_israeli: true}
+- {name: 'Droxi AI', source: comeet, uid: '1A.001', token: 'A1146771E333C6603C661E335A9902844', is_israeli: false}
+- {name: 'Duda', source: greenhouse, slug: 'duda', is_israeli: true}
+- {name: 'Duve', source: comeet, uid: '58.00D', token: '85D322E322E21743A8B42E8042E819174B45', is_israeli: true}
+- {name: 'Eitan Medical', source: comeet, uid: 'C6.00F', token: '6CF28DAD9E220B6CFD9E220B2FA901B3C', is_israeli: true}
+- {name: 'Elastic Technologies Israel', source: greenhouse, slug: 'elastic', is_israeli: false}
+- {name: 'Electreon', source: greenhouse, slug: 'electreon', is_israeli: false}
+- {name: 'Enercon', source: comeet, uid: 'A4.00D', token: '4AD176117612A1517611761E071C0E256895A', is_israeli: true}
+- {name: 'EX.CO', source: comeet, uid: 'F0.005', token: 'F53D41EA5BE5BE89D1EA2DF7A8F5', is_israeli: false}
+- {name: 'Exodigo', source: comeet, uid: '89.005', token: '98542A398504C28391E130A391E391E2614', is_israeli: true}
+- {name: 'Fetcherr', source: comeet, uid: '68.006', token: '866326432643ACA866219829FE10CC193229FE', is_israeli: false}
+- {name: 'Final', source: comeet, uid: 'C0.009', token: 'C9324192025B6483EDC971125B', is_israeli: true}
+- {name: 'Firefly', source: comeet, uid: '39.000', token: '930372052B04980126024C024C02DF09304050', is_israeli: true}
+- {name: 'flo Optics', source: comeet, uid: 'EA.00E', token: 'AEE4C824194625E625E15DC625E02BB80', is_israeli: true}
+- {name: 'FullPath', source: comeet, uid: '54.002', token: '452159A159A8A4CF61E3E229019EC26E21148', is_israeli: true}
+- {name: 'Gett', source: comeet, uid: 'A0.002', token: 'A2288A232A014432A28814432A', is_israeli: true}
+- {name: 'Gilat Satellite Networks', source: comeet, uid: '39.005', token: '935373E52DD52DD126A373E49A8935373E935', is_israeli: false}
+- {name: 'Gloat', source: comeet, uid: 'E5.000', token: '5E02340002F0017800234011A01780', is_israeli: true}
+- {name: 'Global-e', source: comeet, uid: '62.002', token: '262988131015727264C41572E4C10AE10AE', is_israeli: false}
+- {name: 'Grip Security', source: comeet, uid: 'A8.001', token: '8A133C63C672B253C673C67019E311424DA9', is_israeli: false}
+- {name: 'Guesty', source: comeet, uid: '10.000', token: '1030901050040401080', is_israeli: false}
+- {name: 'Harness', source: greenhouse, slug: 'harnessinc', is_israeli: false}
+- {name: 'Holisto', source: comeet, uid: '76.001', token: '67126A66712D17203567139F926A601353', is_israeli: false}
+- {name: 'iCapital', source: greenhouse, slug: 'icapitalnetwork', is_israeli: false}
+- {name: 'Illumina', source: workday, tenant: 'illumina', site: 'illumina-careers', wd_host: 'wd1', is_israeli: true}
+- {name: 'Imagen', source: comeet, uid: '78.00F', token: '87F32FA3B7910FE0197D4C77021FC0', is_israeli: true}
+- {name: 'Incredibuild', source: comeet, uid: '66.00F', token: '66F269A66F2D0966F39E7269A202B134D3378', is_israeli: true}
+- {name: 'INFINIDAT', source: comeet, uid: 'D6.003', token: '6D328F2DA6221F221F221F221F002FC5', is_israeli: false}
+- {name: 'Innoviz Technologies', source: comeet, uid: '52.004', token: '25495012A0104C012A0104C6FCBA40', is_israeli: true}
+- {name: 'InZiv', source: comeet, uid: '78.001', token: '87132A632A6438832A64BF987121C487110E2', is_israeli: true}
+- {name: 'IONIX', source: comeet, uid: '08.003', token: '8033012200C481B18098030381500', is_israeli: true}
+- {name: 'Island', source: comeet, uid: '09.00A', token: '90A363C515A03F4601B1E2D32515A2D32', is_israeli: true}
+- {name: 'Jabil', source: workday, tenant: 'jabil', site: 'Jabil_Careers', wd_host: 'wd5', is_israeli: false}
+- {name: 'Jether Energy', source: comeet, uid: '87.001', token: '7812D061683438916833C08F02025854389', is_israeli: true}
+- {name: 'Jifiti', source: comeet, uid: '47.005', token: '7452B9E15CF24592B9E2B9E15CF1D142B9E1D14', is_israeli: true}
+- {name: 'KayHut', source: comeet, uid: 'F0.00B', token: 'FB3EC1F66DD6DD01F62F12F1FB', is_israeli: true}
+- {name: 'KMS Lighthouse', source: comeet, uid: '97.008', token: '7982D901E6079816C8445816C82D9016C8F30', is_israeli: false}
+- {name: 'Lendbuzz', source: lever, slug: 'lendbuzz', is_israeli: false}
+- {name: 'Leverate', source: comeet, uid: '02.004', token: '204810E1C1224204E1C204A14E1C0', is_israeli: false}
+- {name: 'LiveU', source: comeet, uid: '90.00C', token: '9C2709C1D43A827030C3A82709C', is_israeli: false}
+- {name: 'Logz.io', source: lever, slug: 'logz', is_israeli: false}
+- {name: 'LSports', source: comeet, uid: '26.002', token: '62224CC031102AEE373237321EAA31103732', is_israeli: false}
+- {name: 'Lumenis', source: comeet, uid: 'A1.00C', token: '1AC6B0A08F0C6B085C85CD60F0C1AC', is_israeli: true}
+- {name: 'Lusha', source: comeet, uid: '73.00B', token: '37B11676F61F53DEC6F606F61BD8185D', is_israeli: true}
+- {name: 'Majestic Labs', source: comeet, uid: 'AA.004', token: 'AA44A7C35345FC44A7C5FC4055205FC42A90', is_israeli: false}
+- {name: 'MDClone', source: comeet, uid: '66.004', token: '6642658664265826580CC800CC8', is_israeli: true}
+- {name: 'Media Force', source: greenhouse, slug: 'mediaforceltd', is_israeli: false}
+- {name: 'Mego Afek', source: comeet, uid: '7A.003', token: 'A734925343FA7329CC343F1F5914E61F59343F', is_israeli: true}
+- {name: 'Mend.io', source: ashby, slug: 'mend-io', is_israeli: true}
+- {name: 'monday.com', source: ashby, slug: 'monday.com', is_israeli: false}
+- {name: 'Moonshot Marketing', source: comeet, uid: '87.005', token: '7852D1E168F43AD2D1E2D1E168F1E1434A32599', is_israeli: true}
+- {name: 'Morphisec', source: comeet, uid: '65.00C', token: '56C1B1C2B600208825F42B601B1C0AD8', is_israeli: false}
+- {name: 'mPrest', source: comeet, uid: '38.005', token: '835313E290939730106A313E0189F2909', is_israeli: true}
+- {name: 'Nest Health', source: ashby, slug: 'nest-health', is_israeli: false}
+- {name: 'NextSilicon', source: comeet, uid: '18.007', token: '817308A2873102E1845308A308A40B8308A205C', is_israeli: true}
+- {name: 'NICE', source: greenhouse, slug: 'nice', is_israeli: false}
+- {name: 'Nielsen', source: smartrecruiters, slug: 'TheNielsenCompany', is_israeli: false}
+- {name: 'Nominal', source: comeet, uid: 'E8.003', token: '8E3355247181AA93552238C355247188E3238C', is_israeli: false}
+- {name: 'oddin', source: lever, slug: 'oddin', is_israeli: false}
+- {name: 'Okoora', source: comeet, uid: '85.00C', token: '58C1BBC2C60B1826D410A410A4163058C26D4', is_israeli: true}
+- {name: 'ONE ZERO Digital Bank', source: comeet, uid: '36.00A', token: '63A255C63A63A18E831D063A31D063A1F22', is_israeli: true}
+- {name: 'Onebeat', source: comeet, uid: '0A.000', token: 'A0046001E001E005A005000460050005A000', is_israeli: false}
+- {name: 'OneStep', source: comeet, uid: '79.007', token: '97742410552F9779774241552F25DC25DC', is_israeli: false}
+- {name: 'Optibus', source: comeet, uid: 'D1.00C', token: '1DC770D04770594B281DC3B83B81DC', is_israeli: false}
+- {name: 'Orbit', source: comeet, uid: '2B.008', token: 'B284E184E184E1837C82178B2837C821782178', is_israeli: true}
+- {name: 'Orca AI', source: comeet, uid: '86.003', token: '68327126833A9B13891389138934182D95683', is_israeli: true}
+- {name: 'Oriient', source: comeet, uid: 'EA.005', token: 'AE54C43415E5728620D02B94AE52B940', is_israeli: true}
+- {name: 'Orpak Systems', source: comeet, uid: '65.001', token: '5611AE52B080015841AE55611AE51023', is_israeli: true}
+- {name: 'Palantir', source: lever, slug: 'palantir', is_israeli: false}
+- {name: 'Papaya', source: comeet, uid: '46.00B', token: '64B25C264B12E112E102C0D2C0D64B25C2', is_israeli: true}
+- {name: 'Parallel Wireless', source: lever, slug: 'parallelwireless', is_israeli: false}
+- {name: 'Pendo', source: greenhouse, slug: 'pendo', is_israeli: false}
+- {name: 'Pentera', source: comeet, uid: 'C5.00D', token: '5CD1D013435289B343501D012E682E68289B', is_israeli: false}
+- {name: 'Percepto', source: comeet, uid: '44.000', token: '440154015404400088019802640880', is_israeli: false}
+- {name: 'Personetics Technologies', source: comeet, uid: '83.00A', token: '38A11B2A9E018C60153C714A9E38A', is_israeli: true}
+- {name: 'Pinecone', source: ashby, slug: 'pinecone', is_israeli: false}
+- {name: 'Placer.ai', source: greenhouse, slug: 'placerlabs', is_israeli: false}
+- {name: 'PlainID', source: comeet, uid: 'C4.00C', token: '4CC17FC1CC8E644CCE644CC4CC13300', is_israeli: true}
+- {name: 'Plus500', source: comeet, uid: 'A1.00F', token: '1AF6BCA1AF27A1A35E86B6BC50D0', is_israeli: true}
+- {name: 'Prilenia', source: lever, slug: 'prilenia', is_israeli: false}
+- {name: 'Prisma Photonics', source: comeet, uid: '18.00C', token: '81C30A8288C1854103881C40E040E048FC288C', is_israeli: true}
+- {name: 'QuantHealth', source: greenhouse, slug: 'quanthealth', is_israeli: true}
+- {name: 'Rapyd Financial Network', source: comeet, uid: '73.00E', token: '37E11766FC1F6E11761F6E6FC01BF06FC', is_israeli: false}
+- {name: 'Reco', source: comeet, uid: '3A.00D', token: 'A3D47AB28F405C2505C2551E8333151E8', is_israeli: false}
+- {name: 'Retym', source: comeet, uid: 'C6.003', token: '6C32892D861B0C1B0C28926C336183CDB3618', is_israeli: false}
+- {name: 'Rewind', source: ashby, slug: 'rewind', is_israeli: false}
+- {name: 'Rise', source: comeet, uid: 'A9.000', token: '9A043609A039C02680268030204D00134039C0', is_israeli: true}
+- {name: 'Ritual', source: ashby, slug: 'OurRitual', is_israeli: false}
+- {name: 'ScyllaDB', source: comeet, uid: 'E4.006', token: '4E6187E1D64224A0013984E60187E', is_israeli: false}
+- {name: 'SeatGeek', source: greenhouse, slug: 'seatgeek', is_israeli: false}
+- {name: 'Sedric', source: comeet, uid: '0A.00F', token: 'A0F46691E2D324B324B324B3C5A5078141E141E', is_israeli: true}
+- {name: 'Seemplicity', source: comeet, uid: '67.00D', token: '76D2C8E164733FB33FB1DB442D5042D5EDA', is_israeli: false}
+- {name: 'Semperis', source: ashby, slug: 'semperis', is_israeli: false}
+- {name: 'SENSE', source: workable, slug: 'sense', is_israeli: false}
+- {name: 'Sensi.ai', source: ashby, slug: 'sensi-ai', is_israeli: false}
+- {name: 'Silverfort', source: comeet, uid: '54.007', token: '45715B315B38AE22B8D051A0A457D051E61', is_israeli: false}
+- {name: 'Skai', source: comeet, uid: '22.00A', token: '22A8A81150454CFC115022AAD2F26137A', is_israeli: false}
+- {name: 'SodaStream', source: comeet, uid: '40.008', token: '48120048048240481B0120', is_israeli: true}
+- {name: 'SolarEdge Technologies', source: comeet, uid: '71.00A', token: '17A5E8762BD08DC46E46E46E046E', is_israeli: false}
+- {name: 'Starburst Aerospace', source: greenhouse, slug: 'starbursttalentcommunity', is_israeli: false}
+- {name: 'Start.io', source: comeet, uid: 'b2.004', token: '2B4D84056812EC185415A015A015A081C', is_israeli: false}
+- {name: 'SuperPlay', source: comeet, uid: '28.003', token: '82330D228AF208C208C493B30D2208C38F538F5', is_israeli: true}
+- {name: 'Surecomp', source: comeet, uid: '24.00E', token: '42E14E610B8259E217021701D420014E6', is_israeli: false}
+- {name: 'Syqe Medical', source: comeet, uid: 'F1.00C', token: '1FC7F0DE4FE0011DC1FC11DC07F0', is_israeli: true}
+- {name: 'SysAid', source: comeet, uid: '43.00A', token: '34A107269434A069401D9A10721A50', is_israeli: false}
+- {name: 'TAT Technologies', source: workable, slug: 'tat-technologies-ltd', is_israeli: false}
+- {name: 'Tenable', source: greenhouse, slug: 'tenableinc', is_israeli: false}
+- {name: 'ThetaRay', source: comeet, uid: '72.00F', token: '27F9FC16779FC13F8EFA13F84FE27F77D', is_israeli: false}
+- {name: 'Tikal', source: comeet, uid: '68.00C', token: '86C32883288436021B086C86C3AF486C4360', is_israeli: true}
+- {name: 'Tipalti', source: greenhouse, slug: 'tipaltisolutions', is_israeli: false}
+- {name: 'Toka', source: comeet, uid: '46.00D', token: '64D25CE64D12E719343268C9A0C9A38B5', is_israeli: true}
+- {name: 'Trigo', source: comeet, uid: 'A6.005', token: '6A527DED4A6A52E8321396A503528D4A', is_israeli: true}
+- {name: 'Unit Finance', source: ashby, slug: 'unit', is_israeli: true}
+- {name: 'Upstream Security', source: comeet, uid: 'E4.003', token: '4E3186F1D521D522235138C1D521D52EA9186F', is_israeli: true}
+- {name: 'Vectorious Medical Technologies', source: comeet, uid: '68.003', token: '8633252325232523AB504318192904B7B', is_israeli: true}
+- {name: 'Verifone', source: greenhouse, slug: 'verifone', is_israeli: false}
+- {name: 'Verint Systems', source: ashby, slug: 'verint', is_israeli: false}
+- {name: 'Viber', source: comeet, uid: '04.002', token: '402140A1008140A180C1008402C06804C06', is_israeli: false}
+- {name: 'Voyantis', source: comeet, uid: '86.00B', token: '68B2742D1600D16020B71A2C2742', is_israeli: false}
+- {name: 'Waterfall Security Solutions', source: comeet, uid: 'C7.009', token: '7C92EB61F241F244611F923E483E482EB63E48', is_israeli: true}
+- {name: 'WeTrip', source: comeet, uid: 'F8.00C', token: '8FC35E847E03EE423F011F811F801AF435E8', is_israeli: true}
+- {name: 'Wiliot', source: comeet, uid: 'F6.003', token: '6F329B2DE6379829B229B2037983E8B3E8B', is_israeli: false}
+- {name: 'WorldQuant', source: greenhouse, slug: 'worldquant', is_israeli: false}
+- {name: 'WSC Sports Technologies', source: comeet, uid: '93.007', token: '39711F3AC5AC539701CB81CB8204FE5C', is_israeli: true}
+- {name: 'XTEND', source: comeet, uid: '85.00A', token: '58A1BB22C50B14213C162858A213C26C61628', is_israeli: false}
+- {name: 'YouAppi', source: comeet, uid: 'C9.00B', token: '9CB448D139630F7272C30F7058239CB3AC2', is_israeli: false}
+- {name: 'Zafran Security', source: ashby, slug: 'zafran-security', is_israeli: false}
+- {name: 'Zero Networks', source: comeet, uid: '39.00F', token: '93F40B9001BBD49F824FC49F824FC377A', is_israeli: true}
+- {name: 'ZoomInfo', source: greenhouse, slug: 'zoominfo', is_israeli: false}
+- {name: 'Zynga', source: greenhouse, slug: 'zyngacareers', is_israeli: false}
+- {name: 'AIR', source: comeet, uid: '7B.00A', token: 'B7A5056674AB7A674A44DC44DC226E44DC3962', is_israeli: true}
+- {name: 'Anecdotes', source: comeet, uid: 'F9.00B', token: '9FB45DD1DF11DF113F69FB59D345DD13F61DF1', is_israeli: false}
+- {name: 'Artlist', source: comeet, uid: '85.003', token: '5831B8F2C185832C182C181B8F319BB061089', is_israeli: false}
+- {name: 'Asio Technologies', source: comeet, uid: '7B.002', token: 'B72501E670205B902DC82DC82DC8501E6702', is_israeli: true}
+- {name: 'Bright Data', source: comeet, uid: '88.007', token: '887332A3BB119951995221C199519954438110E', is_israeli: false}
+- {name: 'CTERA Networks', source: comeet, uid: 'A0.003', token: 'A328CA332FA3032F1E932FA3', is_israeli: true}
+- {name: 'Darrow', source: comeet, uid: 'D8.000', token: '8D034E046808D01A7034E0468034E034E03DB0', is_israeli: false}
+- {name: 'deepdub', source: comeet, uid: 'E7.00C', token: '7EC2F881FB037741FB017C4FD8FD83F60474C', is_israeli: false}
+- {name: 'Factify', source: comeet, uid: 'A9.00F', token: '9AF43C9135E09AF5727306B043C93A1A', is_israeli: true}
+- {name: 'FundGuard', source: comeet, uid: '37.002', token: '7322B2C1596159623FA40C21CC8159615961CC8', is_israeli: false}
+- {name: 'GYTPOL', source: comeet, uid: 'CA.000', token: 'AC04B4040802B0035C04B4035C0AC035C060C0', is_israeli: false}
+- {name: 'Harmonya Technologies', source: comeet, uid: '89.004', token: '984429C98404C2039181308261055A455A4', is_israeli: true}
+- {name: 'Kela Research and Strategy', source: comeet, uid: '2A.004', token: 'A2446FC1E6C512028905B44512032B45B441E6C', is_israeli: true}
+- {name: 'Loox', source: comeet, uid: '77.00E', token: '77E2CF4167A3BF0436E25762CF402576EFC', is_israeli: true}
+- {name: 'NoTraffic', source: comeet, uid: '1A.00F', token: 'A1F46D91E5D46D9329B287C0287CA1FA1F', is_israeli: false}
+- {name: 'Panorays', source: comeet, uid: '97.00D', token: '79D2DAE1E7479D1E742DAE3CE802DAE1E74', is_israeli: false}
+- {name: 'proteanTecs', source: comeet, uid: 'D5.00E', token: '5DE23340029121D562912029122334', is_israeli: true}
+- {name: 'Shield', source: comeet, uid: 'A5.00E', token: '5AE1C66331E110A110AB5C27C201C661C66', is_israeli: false}
+- {name: 'Ultra Information Solutions', source: comeet, uid: 'E3.004', token: '3E41374F907C81B3C23041F207C813741B3C', is_israeli: true}
+- {name: 'vHive', source: comeet, uid: '08.002', token: '802300C2008481210041004280A380E4812802', is_israeli: false}
+- {name: 'Vi Labs', source: comeet, uid: 'B1.002', token: '1B26C8BDE005161B2BDEF42516', is_israeli: false}
+- {name: 'Xyte', source: comeet, uid: '67.00F', token: '76F2C9A164D34093B78EDE164D42E742E742E7', is_israeli: false}
+- {name: 'Zencity', source: comeet, uid: '56.00B', token: '65B262265B1FC7131126220CB62622196C', is_israeli: true}

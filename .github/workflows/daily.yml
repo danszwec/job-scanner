@@ -50,6 +50,8 @@ jobs:
       # second cron on the same day stands down.
       #
       # A run that failed to send does NOT count, so a later cron retries it the same day.
+      # Nor does one where most boards were unreachable. A few dead boards are normal and
+      # must not count as a failed day: one 404 used to cause up to five scans a day.
       - name: Already sent today?
         id: gate
         run: |
@@ -60,7 +62,8 @@ jobs:
               conn = sqlite3.connect("seen.sqlite")
               (n,) = conn.execute(
                   "SELECT COUNT(*) FROM runs WHERE run_date = ? "
-                  "AND (failures IS NULL OR failures = '')",
+                  "AND COALESCE(failures, '') NOT LIKE '%email: %' "
+                  "AND endpoints_ok * 2 >= companies_total",
                   (sys.argv[1],),
               ).fetchone()
           except Exception:
@@ -70,10 +73,10 @@ jobs:
           )
           if [ "${{ github.event_name }}" != "schedule" ] || [ "$done_today" -eq 0 ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "No clean run recorded for ${today} (Israel) — proceeding."
+            echo "No good run recorded for ${today} (Israel) — proceeding."
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "${today} (Israel) already has a clean run. Standing down."
+            echo "${today} (Israel) already has a good run. Standing down."
           fi
 
       - name: Install uv

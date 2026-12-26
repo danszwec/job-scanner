@@ -77,15 +77,24 @@ def scan(companies):
         is_israeli = company.get("is_israeli", True)
         for j in jobs:
             j["_company_is_israeli"] = is_israeli
+            j["_company_is_vc"] = company.get("is_vc", False)
         all_jobs.extend(jobs)
-    return all_jobs, failures, ok
+    # A job on a VC board can also be on the company's own board. Keep the first.
+    unique = {}
+    for j in all_jobs:
+        unique.setdefault(j["job_uid"], j)
+    return list(unique.values()), failures, ok
 
 
 def apply_filters(all_jobs):
     return [
         j
         for j in all_jobs
-        if filters.passes(j, company_is_israeli=j.get("_company_is_israeli", True))
+        if filters.passes(
+            j,
+            company_is_israeli=j.get("_company_is_israeli", True),
+            is_vc=j.get("_company_is_vc", False),
+        )
     ]
 
 

@@ -179,3 +179,40 @@ def test_workable_survives_a_job_with_no_locations(monkeypatch):
     jobs = sources.fetch_workable({"name": "X", "slug": "x"})
     assert jobs[0]["country"] is None
     assert jobs[0]["location"] == ""
+
+
+# --- VC boards and plain careers pages ------------------------------------------------
+
+
+def test_consider_job_shares_its_uid_with_the_companys_own_board():
+    job = {
+        "jobId": "37.772",
+        "url": "https://www.comeet.com/jobs/morphisec/65.00C/x/37.772",
+    }
+    assert sources._consider_uid(job) == "comeet:37.772"
+
+
+def test_consider_job_on_an_unknown_site_uses_its_url():
+    job = {"jobId": "9", "url": "https://acme.com/jobs/9", "companyName": "Acme"}
+    assert sources._consider_uid(job) == "consider:https://acme.com/jobs/9"
+
+
+def test_page_reads_only_links_under_the_opening_path(monkeypatch):
+    class Response:
+        url = "https://vc.com/jobs"
+        text = (
+            '<a class="x" href="/jobs/investor-tel-aviv">Read more</a>'
+            '<a href="https://vc.com/jobs/investor-tel-aviv/">Investor</a>'
+            '<a href="/jobs">All</a><a href="/team/jane">Jane</a>'
+            '<a href="https://other.com/jobs/analyst">Elsewhere</a>'
+        )
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(sources.requests, "get", lambda *a, **k: Response())
+    jobs = sources.fetch_page(
+        {"name": "VC", "url": "https://vc.com/jobs", "link": "/jobs/"}
+    )
+    assert [j["title"] for j in jobs] == ["Investor Tel Aviv"]
+    assert jobs[0]["job_uid"] == "page:https://vc.com/jobs/investor-tel-aviv"
