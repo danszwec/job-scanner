@@ -219,12 +219,14 @@ def test_is_fresh(posted_at, expected):
 
 
 def test_passes_requires_all_three_rules():
+    # Relative on purpose: passes() uses the real clock, so a fixed date goes stale.
+    posted = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=2)
     job = {
         "title": "Product Manager",
         "location": "Tel Aviv, Israel",
         "country": None,
         "url": "",
-        "posted_at": "2026-08-20T10:00:00Z",
+        "posted_at": posted.isoformat(),
     }
     assert filters.passes(job) is True
     assert filters.passes({**job, "title": "Software Engineer"}) is False
