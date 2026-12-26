@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     source      TEXT,
     first_seen  TEXT,
     last_seen   TEXT,
-    emailed     INTEGER DEFAULT 0
+    emailed     INTEGER DEFAULT 0,
+    min_years   INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS runs (
@@ -38,6 +39,10 @@ def connect(db_path):
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    # The ledger predates min_years.
+    if "min_years" not in {r["name"] for r in conn.execute("PRAGMA table_info(jobs)")}:
+        conn.execute("ALTER TABLE jobs ADD COLUMN min_years INTEGER")
+        conn.commit()
     return conn
 
 
@@ -61,9 +66,7 @@ def preview_new(conn, jobs):
     That is the jobs we have never recorded, plus rows already recorded but not yet
     emailed (a previous send that failed).
     """
-    recorded = {r["job_uid"] for r in conn.execute("SELECT job_uid FROM jobs")}
-    fresh = [j for j in jobs if j["job_uid"] not in recorded]
-    return unemailed(conn) + fresh
+    return unemailed(conn) + filter_new(conn, jobs)
 
 
 def record_new(conn, jobs, today):
@@ -71,10 +74,15 @@ def record_new(conn, jobs, today):
     conn.executemany(
         """
         INSERT OR IGNORE INTO jobs
-            (job_uid, title, company, location, url, source, first_seen, last_seen, emailed)
-        VALUES (:job_uid, :title, :company, :location, :url, :source, :first_seen, :last_seen, 0)
+            (job_uid, title, company, location, url, source, first_seen, last_seen, emailed,
+             min_years)
+        VALUES (:job_uid, :title, :company, :location, :url, :source, :first_seen, :last_seen, 0,
+                :min_years)
         """,
-        [{**j, "first_seen": today, "last_seen": today} for j in jobs],
+        [
+            {"min_years": None, **j, "first_seen": today, "last_seen": today}
+            for j in jobs
+        ],
     )
     conn.commit()
 
@@ -118,7 +126,8 @@ def log_run(conn, stats):
 def export_csv(conn, csv_path):
     """Mirror the jobs table to a flat csv, newest first."""
     rows = conn.execute("""
-        SELECT job_uid, title, company, location, url, source, first_seen, last_seen, emailed
+        SELECT job_uid, title, company, location, url, source, first_seen, last_seen, emailed,
+               min_years
         FROM jobs ORDER BY first_seen DESC, company
         """).fetchall()
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
@@ -134,6 +143,7 @@ def export_csv(conn, csv_path):
                 "first_seen",
                 "last_seen",
                 "emailed",
+                "min_years",
             ]
         )
         for r in rows:

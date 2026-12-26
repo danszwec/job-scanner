@@ -77,9 +77,18 @@ def fetch_greenhouse(company):
                 "url": j.get("absolute_url", ""),
                 "posted_at": j.get("first_published") or j.get("updated_at"),
                 "source": "greenhouse",
+                "description": j.get("content"),
             }
         )
     return jobs
+
+
+def _lever_text(j):
+    """Lever splits a description into an intro, titled lists, and a closing part."""
+    lists = [
+        f"{x.get('text', '')}\n{x.get('content', '')}" for x in j.get("lists") or []
+    ]
+    return "\n".join([j.get("description") or "", *lists, j.get("additional") or ""])
 
 
 def fetch_lever(company):
@@ -104,6 +113,7 @@ def fetch_lever(company):
                 "url": j.get("hostedUrl", ""),
                 "posted_at": _iso_from_ms(j.get("createdAt")),
                 "source": "lever",
+                "description": _lever_text(j),
             }
         )
     return jobs
@@ -114,7 +124,8 @@ def fetch_comeet(company):
     uid = company["uid"]
     token = company["token"]
     url = (
-        f"https://www.comeet.com/careers-api/2.0/company/{uid}/positions?token={token}"
+        f"https://www.comeet.com/careers-api/2.0/company/{uid}/positions"
+        f"?token={token}&details=true"
     )
     r = requests.get(url, headers=UA, timeout=TIMEOUT)
     r.raise_for_status()
@@ -135,6 +146,9 @@ def fetch_comeet(company):
                 "url": j.get("url_active_page") or j.get("position_url", ""),
                 "posted_at": j.get("time_published") or j.get("time_updated"),
                 "source": "comeet",
+                "description": "\n".join(
+                    str(d.get("value") or "") for d in j.get("details") or []
+                ),
             }
         )
     return jobs
@@ -320,6 +334,7 @@ def fetch_ashby(company):
                 "url": j.get("jobUrl") or j.get("applyUrl", ""),
                 "posted_at": j.get("publishedAt"),
                 "source": "ashby",
+                "description": j.get("descriptionHtml"),
             }
         )
     return jobs
@@ -358,6 +373,7 @@ def fetch_workable(company):
                 "url": j.get("url") or j.get("shortlink", ""),
                 "posted_at": j.get("published_on") or j.get("created_at"),
                 "source": "workable",
+                "description": j.get("description"),
             }
         )
     return jobs
@@ -471,6 +487,37 @@ FETCHERS = {
     "consider": fetch_consider,
     "page": fetch_page,
 }
+
+
+def fetch_description(job):
+    """The description of one job, for providers whose list call leaves it out.
+
+    Returns None when it cannot be read: a job with unknown requirements is kept.
+    """
+    url = job["url"]
+    try:
+        if job["source"] == "smartrecruiters":
+            slug, job_id = urlparse(url).path.strip("/").split("/")[:2]
+            api = (
+                f"https://api.smartrecruiters.com/v1/companies/{slug}/postings/{job_id}"
+            )
+            r = requests.get(api, headers=UA, timeout=TIMEOUT)
+            r.raise_for_status()
+            sections = r.json()["jobAd"]["sections"].values()
+            return "\n".join(s.get("text") or "" for s in sections)
+        if job["source"] == "workday":
+            parsed = urlparse(url)
+            tenant = parsed.netloc.split(".")[0]
+            api = f"https://{parsed.netloc}/wday/cxs/{tenant}{parsed.path}"
+            headers = {**UA, "Accept": "application/json"}
+            r = requests.get(api, headers=headers, timeout=TIMEOUT)
+            r.raise_for_status()
+            return r.json()["jobPostingInfo"]["jobDescription"]
+        r = requests.get(url, headers=UA, timeout=TIMEOUT)
+        r.raise_for_status()
+        return r.text
+    except (requests.RequestException, KeyError, ValueError, AttributeError):
+        return None
 
 
 def fetch_company(company):

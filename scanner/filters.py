@@ -383,6 +383,16 @@ def is_fresh(job, now=None):
     return (now - dt).days <= MAX_AGE_DAYS
 
 
+# --- Experience rule ---
+
+MAX_EXPERIENCE_YEARS = 3
+
+
+def experience_fits(min_years):
+    """True unless the job clearly asks for more than MAX_EXPERIENCE_YEARS."""
+    return min_years is None or min_years <= MAX_EXPERIENCE_YEARS
+
+
 def passes(job, company_is_israeli=True, is_vc=False):
     """Full filter: title keywords + Israel location + posted within MAX_AGE_DAYS."""
     return (

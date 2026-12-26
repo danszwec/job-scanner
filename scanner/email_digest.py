@@ -40,7 +40,7 @@ BOUNCE_POLL_SECONDS = 5
 # compact rows ~0.23 KB, so we card the first MAX_CARDS, list the next MAX_LISTED, and
 # only count the rest. These two ceilings keep any digest under the limit.
 MAX_CARDS = 50
-MAX_LISTED = 120
+MAX_LISTED = 90
 
 # Leads the subject line and the masthead. Set to "" to fall back to plain wording.
 DEDICATION = "For the most beautiful girl"
@@ -110,6 +110,13 @@ _BTN_ST = (
 )
 
 
+def experience_label(job):
+    years = job.get("min_years")
+    if years is None:
+        return "experience not listed"
+    return f"{years}+ year{'s' if years != 1 else ''}"
+
+
 def _job_card(job):
     """One posting: title, location pill, and a tappable button."""
     title = escape(job.get("title") or "Untitled role")
@@ -118,7 +125,8 @@ def _job_card(job):
 
     pill = ""
     if location and not location.startswith("http"):
-        pill = f"<span style='{_PILL_ST}'>{escape(location)}</span>"
+        pill = f"<span style='{_PILL_ST}'>{escape(location)}</span> "
+    pill += f"<span style='font-size:12px;color:{MUTED}'>{experience_label(job)}</span>"
 
     return (
         f"<table {_CARD_TBL}><tr><td style='padding:14px 16px'>"
@@ -142,7 +150,7 @@ def _overflow_block(jobs):
         f"font-family:{FONT_DISPLAY}'>"
         f"{escape(j.get('title') or 'Untitled role')}</a>"
         f"<span style='color:{MUTED};font-size:13px'> &middot; "
-        f"{escape(j.get('company') or '')}</span></div>"
+        f"{escape(j.get('company') or '')} &middot; {experience_label(j)}</span></div>"
         for j in listed
     )
     if hidden:
@@ -219,7 +227,7 @@ def _footer():
         "Product &middot; project &middot; operations &middot; coordination &middot; "
         "creative &middot; brand &middot; marketing<br>"
         "Israel only &middot; excludes senior and technical roles &middot; "
-        "posted in the last 45 days"
+        "up to 3 years of experience &middot; posted in the last 45 days"
         "</div></td></tr>"
     )
 

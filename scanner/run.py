@@ -21,7 +21,7 @@ import zoneinfo
 
 import yaml
 
-from scanner import email_digest, filters, sources, store
+from scanner import email_digest, experience, filters, sources, store
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPANIES_PATH = os.path.join(REPO_ROOT, "companies.yaml")
@@ -98,6 +98,18 @@ def apply_filters(all_jobs):
     ]
 
 
+def fits_experience(jobs):
+    """Read each job's description, note the years it asks for, drop the ones over the
+    limit. Called on new jobs only: some providers need one request per description."""
+    kept = []
+    for j in jobs:
+        text = j.pop("description", None) or sources.fetch_description(j)
+        j["min_years"] = experience.minimum_years(experience.to_text(text))
+        if filters.experience_fits(j["min_years"]):
+            kept.append(j)
+    return kept
+
+
 def main(dry_run=False, seed=False):
     today = israel_today()
     companies = load_companies()
@@ -109,7 +121,8 @@ def main(dry_run=False, seed=False):
     # A dry run must not touch the ledger. Writing would record today's jobs as already
     # seen, so the next REAL run would find nothing new and email an empty digest.
     if dry_run:
-        would_email = store.preview_new(conn, matched)
+        new_jobs = store.filter_new(conn, matched)
+        would_email = store.preview_new(conn, fits_experience(new_jobs))
         email_digest.send_email(
             email_digest.render_html(would_email, today),
             email_digest.subject_for(would_email, today),
@@ -129,7 +142,8 @@ def main(dry_run=False, seed=False):
     store.touch_last_seen(conn, matched, today)
 
     # Dedup: only jobs we've never recorded become "new".
-    new_jobs = store.filter_new(conn, matched)
+    # Ones asking for too many years are not recorded, so an edited posting can still pass.
+    new_jobs = fits_experience(store.filter_new(conn, matched))
     store.record_new(conn, new_jobs, today)
 
     # Seed mode: record today's backlog as already-emailed WITHOUT sending, so the first
